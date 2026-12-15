@@ -4,49 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asset Studio</title>
-<meta name="description" content="Generate on-brand social and content assets in the browser. Pick a template, edit the text, export PNG.">
+<meta name="description" content="Brand packs and a format library for every channel. Write once, see it in every format, export PNG or a ZIP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=League+Spartan:wght@500;700;800&display=swap" rel="stylesheet">
+<link id="font-base" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=League+Spartan:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --ink:#0A0A0A; --paper:#FFFFFF; --g1:#6B6B6B; --g2:#EDEDED; --blue:#1F4FD8; --navy:#0B1F3A;
-  }
+  :root{--ink:#0A0A0A;--paper:#FFFFFF;--g1:#6B6B6B;--g2:#EDEDED;--blue:#1F4FD8;--navy:#0B1F3A}
   *{box-sizing:border-box;margin:0}
+  [hidden]{display:none!important}
   html,body{height:100%}
   body{font:400 15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
-  .app{display:grid;grid-template-columns:360px 1fr;min-height:100%}
-  aside{border-right:1px solid var(--g2);padding:28px 24px 40px;overflow-y:auto}
-  .brand{font:800 22px/1 "League Spartan",sans-serif;letter-spacing:-.02em}
+  .app{display:grid;grid-template-columns:360px 1fr;height:100%}
+  aside{border-right:1px solid var(--g2);padding:24px 22px 40px;overflow-y:auto}
+  .brand{font:800 22px/1 "League Spartan",sans-serif;letter-spacing:-.02em;display:flex;align-items:baseline;gap:10px}
+  .brand small{font:500 11px/1 "League Spartan",sans-serif;letter-spacing:.14em;color:var(--g1)}
   .tag{font:500 11px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--g1);margin-top:8px}
-  h2{font:500 11px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--g1);margin:28px 0 10px}
-  label{display:block;font-weight:500;font-size:13px;margin:14px 0 6px}
-  input[type=text],textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--g2);border-radius:0;background:#fff;color:var(--ink)}
-  textarea{resize:vertical;min-height:84px}
-  input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
+  h2{font:500 11px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--g1);margin:26px 0 10px}
+  label{display:block;font-weight:500;font-size:13px;margin:13px 0 6px}
+  input[type=text],input[type=number],textarea,select{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--g2);border-radius:0;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:76px}
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:-1px}
   .seg{display:flex;border:1px solid var(--g2)}
-  .seg button{flex:1;padding:10px 0;font:500 13px Inter,sans-serif;background:#fff;border:0;cursor:pointer;color:var(--g1)}
+  .seg button{flex:1;padding:9px 0;font:500 13px Inter,sans-serif;background:#fff;border:0;cursor:pointer;color:var(--g1)}
   .seg button+button{border-left:1px solid var(--g2)}
   .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
   .hint{font-size:12px;color:var(--g1);margin-top:6px}
-  .cta{display:block;width:100%;margin-top:28px;padding:14px;font:700 15px "League Spartan",sans-serif;letter-spacing:.02em;background:var(--blue);color:#fff;border:0;cursor:pointer}
+  .row{display:flex;gap:8px;align-items:center}
+  .row>*{flex:1;min-width:0}
+  .btn{padding:10px 12px;font:500 13px Inter,sans-serif;background:#fff;border:1px solid var(--ink);color:var(--ink);cursor:pointer}
+  .btn:hover{background:var(--ink);color:#fff}
+  .btn.ghost{border-color:var(--g2);color:var(--g1)}
+  .btn.ghost:hover{border-color:var(--ink);background:#fff;color:var(--ink)}
+  .cta{display:block;width:100%;margin-top:22px;padding:13px;font:700 15px "League Spartan",sans-serif;letter-spacing:.02em;background:var(--blue);color:#fff;border:0;cursor:pointer}
   .cta:hover{background:var(--navy)}
-  main{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;background:var(--g2);min-width:0}
-  .stage{max-width:100%;max-height:calc(100vh - 110px)}
-  canvas{display:block;max-width:100%;max-height:calc(100vh - 110px);width:auto;height:auto;background:#fff}
-  .meta{margin-top:14px;font:500 12px "League Spartan",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--g1)}
-  @media(max-width:860px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--g2)}canvas{max-height:70vh}.stage{max-height:none}}
+  details{border-top:1px solid var(--g2);margin-top:22px;padding-top:12px}
+  summary{cursor:pointer;font:500 11px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--g1);padding:6px 0}
+  .colors{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:6px}
+  .colors label{margin:0 0 4px;font-size:12px;font-weight:400;color:var(--g1)}
+  .colors input[type=color]{width:100%;height:34px;border:1px solid var(--g2);padding:2px;background:#fff}
+  .reqs{list-style:none;padding:0;margin-top:8px}
+  .reqs li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--g2)}
+  .reqs button{border:0;background:none;color:var(--g1);cursor:pointer}
+  main{display:flex;flex-direction:column;min-width:0;background:var(--g2);height:100%;overflow:hidden}
+  .top{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--g2)}
+  .top .seg{width:230px}
+  .top label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;color:var(--g1)}
+  .top .sp{flex:1}
+  .view{flex:1;min-height:0;overflow:auto}
+  #editorView{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+  .stage{max-width:100%}
+  #c{display:block;max-width:100%;max-height:calc(100vh - 190px);width:auto;height:auto;background:#fff}
+  .meta{margin-top:14px;font:500 12px "League Spartan",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--g1);text-align:center}
+  .note{margin-top:6px;font-size:12px;color:var(--g1);text-align:center;max-width:560px}
+  #galleryView{padding:20px 24px 60px}
+  .gbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .gbar .sp{flex:1}
+  .gnote{font-size:12px;color:var(--g1);margin-bottom:18px}
+  .chan{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px}
+  .chan h3{font:800 18px/1 "League Spartan",sans-serif;letter-spacing:-.01em}
+  .chan button{border:0;background:none;font-size:12px;color:var(--g1);cursor:pointer;text-decoration:underline}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  .tile{background:#fff;border:1px solid transparent;position:relative;cursor:pointer;display:flex;flex-direction:column}
+  .tile:hover{border-color:var(--ink)}
+  .tile.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+  .thumb{height:200px;display:flex;align-items:center;justify-content:center;padding:14px;background:#fff}
+  .thumb canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block;outline:1px solid var(--g2)}
+  .cap{padding:0 12px 12px;font-size:12px;line-height:1.35}
+  .cap b{display:block;font-weight:500}
+  .cap span{color:var(--g1)}
+  .tile input[type=checkbox]{position:absolute;top:8px;left:8px;width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
+  @media(max-width:900px){.app{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--g2)}main{height:auto;overflow:visible}#c{max-height:70vh}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside>
-    <div class="brand">Asset Studio</div>
-    <div class="tag">Brand assets, in the browser</div>
+    <div class="brand">Asset Studio <small>v0.2</small></div>
+    <div class="tag">Brand packs · every channel</div>
 
-    <h2>Template</h2>
-    <select id="template" aria-label="Template"></select>
-    <div class="hint" id="sizeHint"></div>
+    <h2>Brand pack</h2>
+    <select id="packSel" aria-label="Brand pack"></select>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" id="packNew">Duplicate</button>
+      <button class="btn ghost" id="packExport">Export</button>
+      <button class="btn ghost" id="packImport">Import</button>
+    </div>
+    <input type="file" id="packFile" accept="application/json,.json" hidden>
+
+    <h2>Format</h2>
+    <select id="formatSel" aria-label="Format"></select>
+    <label for="layoutSel">Layout</label>
+    <select id="layoutSel">
+      <option value="">Auto (from format)</option>
+      <option value="statement">Statement: big headline at the bottom</option>
+      <option value="text">Text-led: headline top, body below</option>
+      <option value="mark">Mark: monogram only</option>
+    </select>
 
     <h2>Content</h2>
     <label for="label">Label</label>
@@ -62,207 +115,508 @@
     </div>
     <label for="handle">Handle</label>
     <input type="text" id="handle">
+    <button class="btn ghost" id="resetSample" style="margin-top:12px;width:100%">Reset to sample text</button>
 
     <h2>Style</h2>
     <label>Field</label>
     <div class="seg" id="theme">
-      <button data-v="black" aria-pressed="true">Black</button>
-      <button data-v="white" aria-pressed="false">White</button>
+      <button data-v="dark" aria-pressed="true">Dark</button>
+      <button data-v="light" aria-pressed="false">Light</button>
     </div>
     <label>Accent colour</label>
-    <div class="seg" id="accentColor">
-      <button data-v="blue" aria-pressed="true">Royal blue</button>
-      <button data-v="navy" aria-pressed="false">Navy</button>
+    <div class="seg" id="accentKey">
+      <button data-v="accent" aria-pressed="true">Accent</button>
+      <button data-v="accent2" aria-pressed="false">Accent 2</button>
     </div>
-    <div class="hint">Navy reads on white only. On black it switches to royal blue.</div>
+    <div class="hint">Accent 2 only applies on a light field.</div>
+
+    <h2>Image</h2>
+    <div class="row">
+      <button class="btn" id="imgPick">Add background image</button>
+      <button class="btn ghost" id="imgClear">Remove</button>
+    </div>
+    <input type="file" id="imgFile" accept="image/*" hidden>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="bw" checked> Black and white</label>
+    <div class="hint">Images stay in your browser. Nothing is uploaded.</div>
 
     <button class="cta" id="download">Download PNG</button>
+
+    <details>
+      <summary>Edit brand pack</summary>
+      <label for="pName">Pack name</label>
+      <input type="text" id="pName">
+      <div class="colors" id="colorGrid"></div>
+      <label for="pHead">Headline font (Google Fonts name)</label>
+      <input type="text" id="pHead">
+      <label for="pBody">Body font (Google Fonts name)</label>
+      <input type="text" id="pBody">
+      <label for="pMark">Monogram text</label>
+      <input type="text" id="pMark" maxlength="4">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="pUnder"> Underline accent words</label>
+    </details>
+
+    <details>
+      <summary>Custom size</summary>
+      <label for="cName">Name</label>
+      <input type="text" id="cName" placeholder="WhatsApp status">
+      <div class="row" style="margin-top:8px">
+        <input type="number" id="cW" placeholder="Width px" min="50" max="6000">
+        <input type="number" id="cH" placeholder="Height px" min="50" max="6000">
+      </div>
+      <button class="btn" id="cAdd" style="margin-top:10px;width:100%">Add to this pack</button>
+    </details>
+
+    <details>
+      <summary>Request a format</summary>
+      <div class="hint" style="margin-top:0">Missing a channel or format? Note it here. Requests are saved in the pack and exported with it.</div>
+      <label for="rText">What do you need?</label>
+      <input type="text" id="rText" placeholder="Pinterest idea pin, event badge…">
+      <button class="btn" id="rAdd" style="margin-top:10px;width:100%">Add request</button>
+      <ul class="reqs" id="reqList"></ul>
+    </details>
   </aside>
+
   <main>
-    <div class="stage"><canvas id="c" aria-label="Asset preview"></canvas></div>
-    <div class="meta" id="meta"></div>
+    <div class="top">
+      <div class="seg" id="viewSeg">
+        <button data-v="editor" aria-pressed="true">Editor</button>
+        <button data-v="gallery" aria-pressed="false">Gallery</button>
+      </div>
+      <label><input type="checkbox" id="guides"> Show safe zone</label>
+      <div class="sp"></div>
+    </div>
+    <div class="view" id="editorView">
+      <div class="stage"><canvas id="c" aria-label="Asset preview"></canvas></div>
+      <div class="meta" id="meta"></div>
+      <div class="note" id="fnote"></div>
+    </div>
+    <div class="view" id="galleryView" hidden>
+      <div class="gbar">
+        <button class="btn ghost" id="selAll">Select all</button>
+        <button class="btn ghost" id="selNone">Clear</button>
+        <div class="sp"></div>
+        <button class="btn" id="zipBtn">Export selected as ZIP</button>
+      </div>
+      <div class="gnote">Your current content, shown in every format. Click a tile to edit it. Sizes checked Dec 2026; platforms change them, so verify before a launch.</div>
+      <div id="galleryBody"></div>
+    </div>
   </main>
 </div>
 
 <script>
-/* ---------- Brand + templates ---------- */
-const BRAND = {
-  name: "Studio",
-  ink: "#0A0A0A", paper: "#FFFFFF", gray: "#6B6B6B",
-  blue: "#1F4FD8", navy: "#0B1F3A",
-  head: '"League Spartan", sans-serif', body: 'Inter, sans-serif'
-};
+/* =========================================================
+   Formats: size + safe zone + default layout. Brand-agnostic.
+   safe = insets in px that platform UI may cover.
+   ========================================================= */
+const F=(id,ch,name,w,h,o={})=>({id,ch,name,w,h,...o});
+const CHANNELS=['Instagram','TikTok','LinkedIn','YouTube','Facebook','Threads','X','Other','Custom'];
+const FORMATS=[
+  F('ig-feed','Instagram','Feed post 4:5',1080,1350,{safe:{l:34,r:34},note:'The profile grid crops the sides to 3:4. Keep key content in the centre.'}),
+  F('ig-grid','Instagram','Feed post 3:4',1080,1440),
+  F('ig-square','Instagram','Square post',1080,1080),
+  F('ig-carousel','Instagram','Carousel slide',1080,1350,{layout:'text',safe:{l:34,r:34}}),
+  F('ig-story','Instagram','Story',1080,1920,{safe:{t:250,b:250},note:'Top and bottom 250 px are covered by the interface.'}),
+  F('ig-reel','Instagram','Reel cover',1080,1920,{safe:{t:240,b:240},note:'The profile grid shows a 3:4 centre crop.'}),
+  F('ig-profile','Instagram','Profile picture',1080,1080,{layout:'mark',note:'Displayed as a circle.'}),
+  F('tt-cover','TikTok','Video cover',1080,1920,{safe:{t:250,b:250}}),
+  F('tt-profile','TikTok','Profile picture',400,400,{layout:'mark',note:'Displayed as a circle.'}),
+  F('li-banner','LinkedIn','Profile banner',1584,396,{safe:{l:380},note:'Your profile photo covers the bottom left.'}),
+  F('li-post','LinkedIn','Post portrait 4:5',1080,1350),
+  F('li-square','LinkedIn','Post square',1200,1200),
+  F('li-land','LinkedIn','Post landscape / link',1200,627),
+  F('li-carousel','LinkedIn','Carousel / document slide',1080,1350,{layout:'text'}),
+  F('li-article','LinkedIn','Article cover',1200,644),
+  F('li-company','LinkedIn','Company page cover',1128,191),
+  F('li-profile','LinkedIn','Profile picture',800,800,{layout:'mark',note:'Displayed as a circle.'}),
+  F('yt-thumb','YouTube','Thumbnail',1280,720),
+  F('yt-banner','YouTube','Channel banner',2560,1440,{safe:{l:507,r:507,t:508,b:508},note:'Only the centre 1546 × 423 px shows on every device.'}),
+  F('yt-shorts','YouTube','Shorts cover',1080,1920,{safe:{t:250,b:250}}),
+  F('yt-profile','YouTube','Channel picture',800,800,{layout:'mark',note:'Displayed as a circle.'}),
+  F('fb-post','Facebook','Post portrait',1080,1350),
+  F('fb-link','Facebook','Link / landscape',1200,630),
+  F('fb-cover','Facebook','Page cover',851,315,{safe:{l:200},note:'Facebook re-crops covers on mobile. Check the preview.'}),
+  F('fb-story','Facebook','Story',1080,1920,{safe:{t:250,b:250}}),
+  F('th-post','Threads','Post portrait',1080,1350),
+  F('x-post','X','Post 16:9',1200,675),
+  F('x-header','X','Header',1500,500,{safe:{t:60,b:60,l:300},note:'Your profile photo covers the bottom left.'}),
+  F('x-profile','X','Profile picture',400,400,{layout:'mark',note:'Displayed as a circle.'}),
+  F('pin','Other','Pinterest pin 2:3',1000,1500),
+  F('og','Other','Link preview (OG image)',1200,630),
+  F('email','Other','Email header',1200,400),
+  F('podcast','Other','Podcast cover',3000,3000,{layout:'mark'}),
+  F('slide','Other','Slide 16:9',1920,1080),
+  F('card','Other','Business card 3.5 × 2 in',1050,600)
+];
 
-const TEMPLATES = {
-  cover:    { name: "Cover",           w:1080, h:1350, sample:{label:"Point of view", headline:"Systems beat heroics", accent:"beat", body:"", handle:"@yourhandle"}, body:false },
-  quote:    { name: "Quote card",      w:1080, h:1350, sample:{label:"Point of view", headline:"Speed is a decision, not a talent.", accent:"decision", body:"", handle:"@yourhandle"}, body:false },
-  carousel: { name: "Carousel slide",  w:1080, h:1350, sample:{label:"01 / 06", headline:"Most plans fail at handover", accent:"handover", body:"The plan was fine. Nobody owned the next step.", handle:"@yourhandle"}, body:true },
-  square:   { name: "Square post",     w:1080, h:1080, sample:{label:"Intersections", headline:"Strategy is a list of things you refuse", accent:"refuse", body:"", handle:"@yourhandle"}, body:false },
-  story:    { name: "Story / Reel cover", w:1080, h:1920, sample:{label:"Building in the dark", headline:"Ship the ugly version", accent:"ugly", body:"", handle:"@yourhandle"}, body:false },
-  banner:   { name: "LinkedIn banner", w:1584, h:396,  sample:{label:"Project management with AI", headline:"I make complex work run", accent:"run", body:"", handle:"yourname.com"}, body:false }
-};
+/* =========================================================
+   Brand pack: the whole system for one brand, as data.
+   ========================================================= */
+function defaultPack(){return{
+  id:'starter',name:'Personal brand (starter)',v:1,
+  colors:{ink:'#0A0A0A',paper:'#FFFFFF',gray:'#6B6B6B',accent:'#1F4FD8',accent2:'#0B1F3A'},
+  fonts:{head:'League Spartan',body:'Inter'},
+  mark:'YN',
+  rules:{underlineAccent:true,headWeight:800,labelCase:'upper'},
+  samples:{
+    statement:{label:'Point of view',headline:'Systems beat heroics',accent:'beat',body:'',handle:'@yourhandle'},
+    text:{label:'01 / 06',headline:'Most plans fail at handover',accent:'handover',body:'The plan was fine. Nobody owned the next step.',handle:'@yourhandle'}
+  },
+  customFormats:[],requests:[]
+};}
+const COLOR_KEYS=[['ink','Dark field'],['paper','Light field'],['gray','Muted text'],['accent','Accent'],['accent2','Accent 2']];
 
-const $ = id => document.getElementById(id);
-const state = { template:"cover", theme:"black", accentColor:"blue" };
-const canvas = $("c"), ctx = canvas.getContext("2d");
+/* ---------- State + storage ---------- */
+const $=id=>document.getElementById(id);
+const KEY='assetstudio.v2';
+let packs=[defaultPack()];
+const S={packId:'starter',formatId:'ig-feed',view:'editor',theme:'dark',accentKey:'accent',layout:'',image:null,bw:true,guides:false,sel:new Set()};
+try{
+  const raw=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(raw&&Array.isArray(raw.packs)&&raw.packs.length){packs=raw.packs.map(p=>merge(defaultPack(),p));S.packId=raw.active&&packs.some(p=>p.id===raw.active)?raw.active:packs[0].id;}
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({packs,active:S.packId}));}catch(e){}}
+function merge(base,over){
+  if(Array.isArray(base)||typeof base!=='object'||base===null) return over===undefined?base:over;
+  const out={...base};
+  if(over&&typeof over==='object') for(const k of Object.keys(over)) out[k]=(k in base&&!Array.isArray(base[k])&&typeof base[k]==='object'&&base[k]!==null)?merge(base[k],over[k]):over[k];
+  return out;
+}
+const pack=()=>packs.find(p=>p.id===S.packId)||packs[0];
+const allFormats=()=>FORMATS.concat((pack().customFormats||[]).map(f=>({...f,ch:'Custom'})));
+const fmtById=id=>allFormats().find(f=>f.id===id)||FORMATS[0];
 
-/* ---------- UI wiring ---------- */
-const tSel = $("template");
-Object.entries(TEMPLATES).forEach(([k,t]) => tSel.add(new Option(t.name, k)));
+/* ---------- Fonts ---------- */
+const loadedFonts=new Set(['League Spartan','Inter']);
+function ensureFont(name){
+  name=(name||'').trim();
+  if(!name||loadedFonts.has(name)) return Promise.resolve();
+  loadedFonts.add(name);
+  const fam=encodeURIComponent(name).replace(/%20/g,'+');
+  const add=href=>new Promise(res=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.onload=()=>res(true);l.onerror=()=>{l.remove();res(false);};document.head.appendChild(l);});
+  return add('https://fonts.googleapis.com/css2?family='+fam+':wght@400;500;700;800&display=swap').then(ok=>ok||add('https://fonts.googleapis.com/css2?family='+fam+'&display=swap'));
+}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+async function loadPackFonts(p){
+  await Promise.all([ensureFont(p.fonts.head),ensureFont(p.fonts.body)]);
+  if(document.fonts) await withTimeout(Promise.all([
+    document.fonts.load('800 40px "'+p.fonts.head+'"'),document.fonts.load('500 20px "'+p.fonts.head+'"'),
+    document.fonts.load('400 20px "'+p.fonts.body+'"'),document.fonts.load('500 20px "'+p.fonts.body+'"')]).catch(()=>{}),3500);
+}
+const fam=n=>'"'+n+'", sans-serif';
 
+/* =========================================================
+   Renderer: (format, pack, content, options) -> canvas
+   ========================================================= */
+let ctx;
+const setFont=(w,s,f)=>{ctx.font=w+' '+s+'px '+f;};
+function hexA(hex,a){let h=hex.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function tokenise(text,acc){const set=new Set((acc||'').toLowerCase().split(/\s+/).filter(Boolean));return text.split(/\s+/).filter(Boolean).map(w=>({w,accent:set.has(w.toLowerCase().replace(/[^\p{L}\p{N}']/gu,''))}));}
+function wrap(tokens,maxW){
+  const lines=[];let line=[],width=0;const sp=ctx.measureText(' ').width;
+  for(const t of tokens){const tw=ctx.measureText(t.w).width,add=line.length?sp+tw:tw;
+    if(line.length&&width+add>maxW){lines.push(line);line=[t];width=tw;}else{line.push(t);width+=add;}}
+  if(line.length)lines.push(line);return lines;
+}
+function fit(text,acc,maxW,maxH,maxS,minS,lh,wt,HF){
+  const tokens=tokenise(text,acc);
+  for(let s=Math.round(maxS);s>=minS;s-=2){
+    setFont(wt,s,HF);const lines=wrap(tokens,maxW);
+    const widest=Math.max(0,...tokens.map(t=>ctx.measureText(t.w).width));
+    if(lines.length*s*lh<=maxH&&widest<=maxW)return{size:s,lines};
+  }
+  setFont(wt,minS,HF);return{size:Math.round(minS),lines:wrap(tokens,maxW)};
+}
+function drawLines(lines,x,y,size,lh,base,acc,under){
+  const sp=ctx.measureText(' ').width;
+  lines.forEach((line,i)=>{let cx=x;const by=y+i*size*lh;
+    line.forEach(t=>{ctx.fillStyle=t.accent?acc:base;ctx.fillText(t.w,cx,by);const tw=ctx.measureText(t.w).width;
+      if(t.accent&&under)ctx.fillRect(cx,by+size*0.14,tw,Math.max(3,size*0.045));cx+=tw+sp;});});
+}
+function spaced(text,x,y,color,size,wt,f,track){setFont(wt,size,f);ctx.fillStyle=color;ctx.letterSpacing=track+'px';ctx.fillText(text,x,y);ctx.letterSpacing='0px';}
+function drawCover(img,W,H,bw){
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.max(W/iw,H/ih),w=iw*k,h=ih*k;
+  if(bw)ctx.filter='grayscale(1)';ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);ctx.filter='none';
+}
+
+function drawAsset(cv,fmt,p,c,o){
+  const W=fmt.w,H=fmt.h;
+  cv.width=Math.max(1,Math.round(W*(o.scale||1)));cv.height=Math.max(1,Math.round(H*(o.scale||1)));
+  ctx=cv.getContext('2d');ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.textBaseline='alphabetic';
+  const P=p.colors,HF=fam(p.fonts.head),BF=fam(p.fonts.body),wt=p.rules.headWeight||800;
+  const dark=o.theme!=='light';
+  const bg=dark?P.ink:P.paper,fg=dark?P.paper:P.ink;
+  const acc=(o.accentKey==='accent2'&&!dark)?P.accent2:P.accent;
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  if(o.image){drawCover(o.image,W,H,o.bw);ctx.fillStyle=hexA(bg,dark?0.62:0.82);ctx.fillRect(0,0,W,H);}
+
+  const u=Math.min(W/1080,H/540),sf=fmt.safe||{},m=Math.round(92*u);
+  const L=Math.max(m,sf.l||0),Rr=W-Math.max(m,sf.r||0),T=Math.max(m,sf.t||0),B=H-Math.max(m,sf.b||0);
+  const lay=o.layout||fmt.layout||'statement';
+
+  if(lay==='mark'){
+    const txt=(p.mark||'').trim()||(c.handle||'A').replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase()||'A';
+    const sm=Math.min(W,H);let size=sm*0.46;
+    const setM=()=>{setFont(wt,size,HF);ctx.letterSpacing=(-size*0.02)+'px';};
+    setM();while(ctx.measureText(txt).width>sm*0.56&&size>10){size-=4;setM();}
+    const tw=ctx.measureText(txt).width,x=(W-tw)/2,y=H/2+size*0.30;
+    ctx.fillStyle=fg;ctx.fillText(txt,x,y);ctx.fillStyle=acc;ctx.fillRect(x,y+size*0.10,tw,Math.max(3,size*0.055));ctx.letterSpacing='0px';
+  }else{
+    const boxW=Rr-L,boxH=B-T,compact=boxH<420*u,wide=W/H>2.4;
+    const label=(c.label||'').trim(),handle=(c.handle||'').trim(),body=(c.body||'').trim();
+    const headline=(c.headline||'').trim()||' ';
+    const hasBody=lay==='text'&&body;
+    const muted=P.gray,line=hexA(fg,0.16);
+    // label + rule
+    if(label)spaced(p.rules.labelCase==='upper'?label.toUpperCase():label,L,T+(compact?20:22)*u,muted,26*u,500,HF,5*u);
+    if(!compact){ctx.fillStyle=line;ctx.fillRect(L,T+50*u,boxW,Math.max(1,2*u));}
+    // handle
+    if(handle)spaced(handle,L,B,muted,28*u,500,BF,0);
+    // headline zone
+    const headTop=T+(compact?48:100)*u,headBot=B-(compact?44:80)*u,zoneH=Math.max(10,headBot-headTop);
+    const lh=1.02,maxS=(wide?150:(H/W>1.6?150:132))*u,minS=36*u;
+    const f=fit(headline,c.accent,boxW,hasBody?zoneH*0.62:zoneH,maxS,minS,lh,wt,HF);
+    setFont(wt,f.size,HF);ctx.letterSpacing=(-f.size*0.02)+'px';
+    const blockH=f.lines.length*f.size*lh;
+    let y0;
+    if(lay==='text'||compact||wide)y0=headTop+(lay==='text'&&!compact?0:(zoneH-blockH)/2)+f.size*0.86;
+    else y0=headBot-blockH+f.size*0.86;
+    drawLines(f.lines,L,y0,f.size,lh,fg,acc,p.rules.underlineAccent!==false);
+    ctx.letterSpacing='0px';
+    if(hasBody){
+      const bs=40*u;setFont(400,bs,BF);
+      const lines=wrap(tokenise(body,''),boxW*0.9);
+      ctx.fillStyle=hexA(fg,0.78);
+      const by=headBot-lines.length*bs*1.4+bs;
+      lines.forEach((l,i)=>ctx.fillText(l.map(x=>x.w).join(' '),L,by+i*bs*1.4));
+    }
+  }
+  if(o.guides){
+    ctx.save();ctx.setLineDash([14*u,10*u]);ctx.lineWidth=Math.max(2,3*u);ctx.strokeStyle='#FF3B30';
+    ctx.strokeRect(L,T,Rr-L,B-T);ctx.restore();
+  }
+}
+
+/* =========================================================
+   Content + options
+   ========================================================= */
+function getContent(){return{label:$('label').value,headline:$('headline').value,accent:$('accent').value,body:$('body').value,handle:$('handle').value};}
+function effLayout(fmt){return S.layout||fmt.layout||'statement';}
+function opts(extra){return Object.assign({theme:S.theme,accentKey:S.accentKey,layout:S.layout||null,image:S.image,bw:S.bw,guides:false},extra||{});}
 function loadSample(){
-  const s = TEMPLATES[state.template].sample;
-  $("label").value = s.label; $("headline").value = s.headline;
-  $("accent").value = s.accent; $("body").value = s.body; $("handle").value = s.handle;
+  const fmt=fmtById(S.formatId),s=pack().samples[effLayout(fmt)==='text'?'text':'statement']||pack().samples.statement;
+  $('label').value=s.label;$('headline').value=s.headline;$('accent').value=s.accent;$('body').value=s.body;$('handle').value=s.handle;
 }
-function syncUI(){
-  const t = TEMPLATES[state.template];
-  $("bodyWrap").style.display = t.body ? "" : "none";
-  $("sizeHint").textContent = t.w + " × " + t.h + " px";
-  $("meta").textContent = t.name + " · " + t.w + " × " + t.h;
-  document.querySelectorAll("#theme button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.theme));
-  document.querySelectorAll("#accentColor button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.accentColor));
-}
-tSel.addEventListener("change", () => { state.template = tSel.value; loadSample(); syncUI(); render(); });
-["label","headline","accent","body","handle"].forEach(id => $(id).addEventListener("input", render));
-document.querySelectorAll("#theme button").forEach(b => b.onclick = () => { state.theme = b.dataset.v; syncUI(); render(); });
-document.querySelectorAll("#accentColor button").forEach(b => b.onclick = () => { state.accentColor = b.dataset.v; syncUI(); render(); });
 
-/* ---------- Text layout ---------- */
-function setFont(weight, size, family){ ctx.font = weight + " " + size + "px " + family; }
+/* ---------- Editor render ---------- */
+const canvas=$('c');
+function renderEditor(){
+  const fmt=fmtById(S.formatId);
+  $('bodyWrap').style.display=effLayout(fmt)==='text'?'':'none';
+  drawAsset(canvas,fmt,pack(),getContent(),opts({guides:S.guides}));
+  $('meta').textContent=fmt.ch+' · '+fmt.name+' · '+fmt.w+' × '+fmt.h;
+  $('fnote').textContent=fmt.note||'';
+}
 
-function tokenise(text, accentWords){
-  const acc = new Set(accentWords.toLowerCase().split(/\s+/).filter(Boolean));
-  return text.split(/\s+/).filter(Boolean).map(w => ({ w, accent: acc.has(w.toLowerCase().replace(/[^\p{L}\p{N}']/gu,"")) }));
-}
-function wrap(tokens, maxW){
-  const lines = []; let line = [], width = 0;
-  const space = ctx.measureText(" ").width;
-  for (const t of tokens){
-    const tw = ctx.measureText(t.w).width;
-    const add = line.length ? space + tw : tw;
-    if (line.length && width + add > maxW){ lines.push(line); line = [t]; width = tw; }
-    else { line.push(t); width += add; }
-  }
-  if (line.length) lines.push(line);
-  return lines;
-}
-/* Largest size that fits box; returns {size, lines}. Words never get split. */
-function fit(text, accent, maxW, maxH, maxSize, minSize, lh, weight){
-  for (let s = maxSize; s >= minSize; s -= 2){
-    setFont(weight, s, BRAND.head);
-    const tokens = tokenise(text, accent);
-    const lines = wrap(tokens, maxW);
-    const widest = Math.max(0, ...tokens.map(t => ctx.measureText(t.w).width));
-    if (lines.length * s * lh <= maxH && widest <= maxW) return { size:s, lines };
-  }
-  setFont(weight, minSize, BRAND.head);
-  return { size:minSize, lines: wrap(tokenise(text, accent), maxW) };
-}
-function drawLines(lines, x, y, size, lh, baseColor, accentColor, underline){
-  const space = ctx.measureText(" ").width;
-  lines.forEach((line, i) => {
-    let cx = x; const by = y + i * size * lh;
-    line.forEach((t, j) => {
-      ctx.fillStyle = t.accent ? accentColor : baseColor;
-      ctx.fillText(t.w, cx, by);
-      const tw = ctx.measureText(t.w).width;
-      if (t.accent && underline){ ctx.fillRect(cx, by + size*0.14, tw, Math.max(4, size*0.045)); }
-      cx += tw + space;
+/* ---------- Gallery ---------- */
+const tiles=new Map();
+function buildGallery(){
+  const body=$('galleryBody');body.textContent='';tiles.clear();
+  const fmts=allFormats();
+  CHANNELS.forEach(ch=>{
+    const list=fmts.filter(f=>f.ch===ch);if(!list.length)return;
+    const head=document.createElement('div');head.className='chan';
+    const h3=document.createElement('h3');h3.textContent=ch;head.appendChild(h3);
+    const b=document.createElement('button');b.textContent='Select channel';b.onclick=()=>{list.forEach(f=>S.sel.add(f.id));syncSel();};head.appendChild(b);
+    body.appendChild(head);
+    const grid=document.createElement('div');grid.className='grid';
+    list.forEach(f=>{
+      const t=document.createElement('div');t.className='tile';t.dataset.id=f.id;
+      const cb=document.createElement('input');cb.type='checkbox';cb.setAttribute('aria-label','Select '+f.name);
+      cb.onclick=e=>{e.stopPropagation();cb.checked?S.sel.add(f.id):S.sel.delete(f.id);syncSel();};
+      const th=document.createElement('div');th.className='thumb';const cv=document.createElement('canvas');th.appendChild(cv);
+      const cap=document.createElement('div');cap.className='cap';
+      const nm=document.createElement('b');nm.textContent=f.name;const dm=document.createElement('span');dm.textContent=f.w+' × '+f.h;
+      cap.append(nm,dm);t.append(cb,th,cap);
+      t.onclick=()=>{S.formatId=f.id;$('formatSel').value=f.id;setView('editor');refresh();};
+      grid.appendChild(t);tiles.set(f.id,{cv,cb,t,f});
     });
+    body.appendChild(grid);
   });
+  syncSel();
 }
-function spaced(text, x, y, color, size, weight, family, tracking, align){
-  setFont(weight, size, family); ctx.fillStyle = color;
-  ctx.letterSpacing = tracking + "px"; ctx.textAlign = align || "left";
-  ctx.fillText(text, x, y);
-  ctx.letterSpacing = "0px"; ctx.textAlign = "left";
+function syncSel(){
+  tiles.forEach(({cb,t},id)=>{const on=S.sel.has(id);cb.checked=on;t.classList.toggle('sel',on);});
+  $('zipBtn').textContent=S.sel.size?'Export '+S.sel.size+' as ZIP':'Export selected as ZIP';
+  $('zipBtn').disabled=!S.sel.size;$('zipBtn').style.opacity=S.sel.size?1:.4;
+}
+let gTimer;
+function renderGallery(){
+  clearTimeout(gTimer);
+  gTimer=setTimeout(()=>{
+    if(S.view!=='gallery')return;
+    const c=getContent(),p=pack(),o=opts();
+    tiles.forEach(({cv,f})=>drawAsset(cv,f,p,c,Object.assign({},o,{scale:Math.min(1,380/Math.max(f.w,f.h))})));
+  },80);
 }
 
-/* ---------- Render ---------- */
-function render(){
-  const t = TEMPLATES[state.template];
-  const W = t.w, H = t.h;
-  canvas.width = W; canvas.height = H;
-  const dark = state.theme === "black";
-  const bg = dark ? BRAND.ink : BRAND.paper;
-  const fg = dark ? BRAND.paper : BRAND.ink;
-  const accent = (state.accentColor === "navy" && !dark) ? BRAND.navy : BRAND.blue;
-  const muted = BRAND.gray;
+/* ---------- Refresh ---------- */
+function refresh(){renderEditor();renderGallery();}
 
-  ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
-  ctx.textBaseline = "alphabetic";
-
-  const wide = W > H * 2;
-  const m = wide ? 72 : Math.round(W * 0.085);       // margin
-  const label = $("label").value.trim();
-  const headline = $("headline").value.trim() || " ";
-  const accentWords = $("accent").value;
-  const body = $("body").value.trim();
-  const handle = $("handle").value.trim();
-
-  // label (top-left)
-  if (label) spaced(label.toUpperCase(), m, m + (wide?14:22), muted, wide?20:26, 500, BRAND.head, wide?4:5);
-  // thin rule under label block
-  ctx.fillStyle = dark ? "#2A2A2A" : "#EDEDED";
-  ctx.fillRect(m, m + (wide?34:50), W - 2*m, 2);
-
-  // handle (bottom-left)
-  const footY = H - m + (wide?0:4);
-  if (handle) spaced(handle, m, footY, muted, wide?22:28, 500, BRAND.body, 0);
-
-  // headline block
-  const top = m + (wide?70:110);
-  const bottom = H - m - (wide?50:80);
-  const boxW = W - 2*m;
-  const hasBody = t.body && body;
-  const lh = 1.02;
-  const maxSize = wide ? 120 : (state.template === "story" ? 150 : 132);
-
-  const headBoxH = hasBody ? (bottom - top) * 0.62 : (bottom - top);
-  const f = fit(headline, accentWords, boxW, headBoxH, maxSize, 40, lh, 800);
-  setFont(800, f.size, BRAND.head);
-  ctx.letterSpacing = (-f.size * 0.02) + "px";
-  const blockH = f.lines.length * f.size * lh;
-  // headline sits at the bottom of its box on covers (big type, space above); top-aligned on text-led templates
-  const topAligned = state.template === "carousel" || wide;
-  const y0 = (topAligned ? top : bottom - blockH) + f.size * 0.86;
-  drawLines(f.lines, m, y0, f.size, lh, fg, accent, true);
-  ctx.letterSpacing = "0px";
-
-  // body (carousel)
-  if (hasBody){
-    const bs = wide ? 30 : 40;
-    setFont(400, bs, BRAND.body);
-    const lines = wrap(tokenise(body, ""), boxW * 0.9);
-    ctx.fillStyle = dark ? "#C9C9C9" : "#3A3A3A";
-    const by = bottom - lines.length * bs * 1.4 + bs;
-    lines.forEach((l, i) => ctx.fillText(l.map(x => x.w).join(" "), m, by + i * bs * 1.4));
-  }
-  if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (!render._again){ render._again = true; render(); render._again = false; } });
+/* ---------- View toggle ---------- */
+function setView(v){
+  S.view=v;
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('editorView').hidden=v!=='editor';$('galleryView').hidden=v!=='gallery';
+  if(v==='gallery')renderGallery();
 }
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ---------- Selects ---------- */
+function fillFormatSel(){
+  const sel=$('formatSel');sel.textContent='';
+  CHANNELS.forEach(ch=>{const list=allFormats().filter(f=>f.ch===ch);if(!list.length)return;
+    const g=document.createElement('optgroup');g.label=ch;
+    list.forEach(f=>g.appendChild(new Option(f.name+'  ·  '+f.w+'×'+f.h,f.id)));sel.appendChild(g);});
+  if(!allFormats().some(f=>f.id===S.formatId))S.formatId='ig-feed';
+  sel.value=S.formatId;
+}
+function fillPackSel(){
+  const sel=$('packSel');sel.textContent='';packs.forEach(p=>sel.appendChild(new Option(p.name,p.id)));sel.value=S.packId;
+}
+function fillPackPanel(){
+  const p=pack();
+  $('pName').value=p.name;$('pHead').value=p.fonts.head;$('pBody').value=p.fonts.body;$('pMark').value=p.mark||'';$('pUnder').checked=p.rules.underlineAccent!==false;
+  const g=$('colorGrid');g.textContent='';
+  COLOR_KEYS.forEach(([k,l])=>{const w=document.createElement('div');const lb=document.createElement('label');lb.textContent=l;lb.htmlFor='col-'+k;
+    const i=document.createElement('input');i.type='color';i.id='col-'+k;i.value=p.colors[k];
+    i.oninput=()=>{pack().colors[k]=i.value;save();refresh();};w.append(lb,i);g.appendChild(w);});
+  fillReqs();
+}
+function fillReqs(){
+  const ul=$('reqList');ul.textContent='';
+  (pack().requests||[]).forEach((r,i)=>{const li=document.createElement('li');const s=document.createElement('span');s.textContent=r;
+    const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{pack().requests.splice(i,1);save();fillReqs();};li.append(s,b);ul.appendChild(li);});
+}
+function syncSeg(){
+  document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.theme));
+  document.querySelectorAll('#accentKey button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.accentKey));
+}
+
+/* ---------- Wiring ---------- */
+$('formatSel').onchange=e=>{S.formatId=e.target.value;refresh();};
+$('layoutSel').onchange=e=>{S.layout=e.target.value;refresh();};
+['label','headline','accent','body','handle'].forEach(id=>$(id).addEventListener('input',refresh));
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{S.theme=b.dataset.v;syncSeg();refresh();});
+document.querySelectorAll('#accentKey button').forEach(b=>b.onclick=()=>{S.accentKey=b.dataset.v;syncSeg();refresh();});
+$('guides').onchange=e=>{S.guides=e.target.checked;renderEditor();};
+$('bw').onchange=e=>{S.bw=e.target.checked;refresh();};
+$('resetSample').onclick=()=>{loadSample();refresh();};
+$('imgPick').onclick=()=>$('imgFile').click();
+$('imgClear').onclick=()=>{S.image=null;$('imgFile').value='';refresh();};
+$('imgFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{S.image=img;refresh();};img.onerror=()=>{URL.revokeObjectURL(url);};img.src=url;
+};
+$('selAll').onclick=()=>{allFormats().forEach(f=>S.sel.add(f.id));syncSel();};
+$('selNone').onclick=()=>{S.sel.clear();syncSel();};
+
+async function switchPack(id){
+  S.packId=id;save();fillPackSel();fillPackPanel();fillFormatSel();buildGallery();
+  await loadPackFonts(pack());loadSample();refresh();
+}
+$('packSel').onchange=e=>switchPack(e.target.value);
+$('packNew').onclick=()=>{
+  const c=JSON.parse(JSON.stringify(pack()));c.id='p'+Date.now().toString(36);c.name=c.name+' copy';packs.push(c);switchPack(c.id);
+};
+$('packExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify(pack(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(pack().name||'brand-pack').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.brandpack.json';a.click();
+};
+$('packImport').onclick=()=>$('packFile').click();
+$('packFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(!j||typeof j!=='object'||!j.colors||!j.fonts)throw new Error('Not a brand pack');
+    const p=merge(defaultPack(),j);p.id='p'+Date.now().toString(36);
+    ['ink','paper','gray','accent','accent2'].forEach(k=>{if(!/^#[0-9a-f]{3,8}$/i.test(p.colors[k]))p.colors[k]=defaultPack().colors[k];});
+    p.fonts.head=String(p.fonts.head).slice(0,60);p.fonts.body=String(p.fonts.body).slice(0,60);
+    p.customFormats=(Array.isArray(p.customFormats)?p.customFormats:[]).filter(c=>c&&c.w>=50&&c.h>=50&&c.w<=6000&&c.h<=6000).map(c=>({id:String(c.id||'c'+Math.random().toString(36).slice(2,7)),name:String(c.name||'Custom').slice(0,60),w:+c.w,h:+c.h,ch:'Custom'}));
+    p.requests=(Array.isArray(p.requests)?p.requests:[]).map(String);
+    packs.push(p);await switchPack(p.id);
+  }catch(err){alert('Could not import that file: '+err.message);}
+  e.target.value='';
+};
+// pack edits
+let packTimer;
+const packEdited=()=>{save();fillPackSelKeep();clearTimeout(packTimer);packTimer=setTimeout(async()=>{await loadPackFonts(pack());refresh();},350);};
+function fillPackSelKeep(){const sel=$('packSel');const cur=sel.selectedIndex;sel.options[cur].text=pack().name;}
+$('pName').oninput=e=>{pack().name=e.target.value||'Untitled';packEdited();};
+$('pHead').oninput=e=>{pack().fonts.head=e.target.value.trim()||'League Spartan';packEdited();};
+$('pBody').oninput=e=>{pack().fonts.body=e.target.value.trim()||'Inter';packEdited();};
+$('pMark').oninput=e=>{pack().mark=e.target.value;save();refresh();};
+$('pUnder').onchange=e=>{pack().rules.underlineAccent=e.target.checked;save();refresh();};
+// custom size + requests
+$('cAdd').onclick=()=>{
+  const w=+$('cW').value,h=+$('cH').value,n=$('cName').value.trim()||'Custom '+w+'×'+h;
+  if(!(w>=50&&h>=50&&w<=6000&&h<=6000)){alert('Enter a width and height between 50 and 6000 px.');return;}
+  const id='c'+Date.now().toString(36);pack().customFormats.push({id,name:n.slice(0,60),w,h});save();
+  S.formatId=id;fillFormatSel();buildGallery();refresh();
+  $('cName').value='';$('cW').value='';$('cH').value='';
+};
+$('rAdd').onclick=()=>{const t=$('rText').value.trim();if(!t)return;pack().requests.push(t.slice(0,120));$('rText').value='';save();fillReqs();};
 
 /* ---------- Export ---------- */
-$("download").onclick = async () => {
-  if (document.fonts) await document.fonts.ready;
-  render();
-  const a = document.createElement("a");
-  const slug = ($("headline").value || "asset").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
-  a.download = state.template + "-" + slug + ".png";
-  a.href = canvas.toDataURL("image/png");
-  a.click();
+function toBlob(cv){return new Promise(r=>cv.toBlob(r,'image/png'));}
+const slug=s=>(s||'asset').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'asset';
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+$('download').onclick=async()=>{
+  await loadPackFonts(pack());
+  const fmt=fmtById(S.formatId),cv=document.createElement('canvas');
+  drawAsset(cv,fmt,pack(),getContent(),opts());
+  dl(await toBlob(cv),fmt.id+'-'+slug(getContent().headline)+'.png');
+  renderEditor();
+};
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz;
+  }
+  const cd=central.reduce((a,b)=>a+b.length,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cd,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
+}
+$('zipBtn').onclick=async()=>{
+  if(!S.sel.size)return;
+  const btn=$('zipBtn'),label=btn.textContent;btn.disabled=true;
+  await loadPackFonts(pack());
+  const c=getContent(),p=pack(),o=opts(),files=[],cv=document.createElement('canvas'),list=allFormats().filter(f=>S.sel.has(f.id));
+  for(let i=0;i<list.length;i++){
+    btn.textContent='Rendering '+(i+1)+' / '+list.length+'…';
+    drawAsset(cv,list[i],p,c,o);
+    files.push({name:list[i].ch.toLowerCase()+'-'+list[i].id+'.png',data:new Uint8Array(await (await toBlob(cv)).arrayBuffer())});
+    await new Promise(r=>setTimeout(r,0));
+  }
+  dl(makeZip(files),slug(p.name)+'-assets.zip');
+  btn.textContent=label;btn.disabled=false;syncSel();
 };
 
 /* ---------- Init ---------- */
 (async function init(){
-  loadSample(); syncUI();
-  if (document.fonts){
-    try { await Promise.all([
-      document.fonts.load('800 80px "League Spartan"'), document.fonts.load('500 20px "League Spartan"'),
-      document.fonts.load('400 20px Inter'), document.fonts.load('500 20px Inter')
-    ]); } catch(e){}
-  }
-  render();
+  fillPackSel();fillPackPanel();fillFormatSel();buildGallery();syncSeg();
+  loadSample();renderEditor();
+  await loadPackFonts(pack());
+  refresh();
 })();
 </script>
 </body>
