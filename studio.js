@@ -2,7 +2,7 @@
 (function () {
   var _origDraw = drawAsset, _origRender = renderEditor, _origSwitch = switchPack;
   var NEW = { photo: 1, thumb: 1, quote: 1, split: 1 };
-  Object.assign(S, { imgZoom: 1, imgFx: 0.5, imgFy: 0.5, scrim: 70, logoOn: true, logoPos: 'tr', logoSize: 100, logoTone: 'orig' });
+  Object.assign(S, { imgZoom: 1, imgFx: 0.5, imgFy: 0.5, scrim: 70, logoOn: true, logoPos: 'tr', logoSize: 100, logoTone: 'orig', imgMode: 'bg', cutScale: 100, cutX: 50, cutY: 100, cutSrc: null });
 
   /* ---------- colour helpers ---------- */
   function lum(h) {
@@ -57,6 +57,37 @@
   }
   window.drawCover = function (img, W, H, bw) { coverRect(img, 0, 0, W, H, bw); };
 
+  /* ---------- cut-out (transparent PNG as a subject layer) ---------- */
+  function cutOn() { return S.imgMode === 'cut' && !!S.cutSrc; }
+  function prepCut(img) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(1, 2400 / Math.max(iw, ih));
+    var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k));
+    var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
+    var d; try { d = g.getImageData(0, 0, c.width, c.height).data; } catch (e) { return { cv: c, alpha: false }; }
+    var x0 = c.width, y0 = c.height, x1 = -1, y1 = -1, soft = false, x, y, a;
+    for (y = 0; y < c.height; y++) for (x = 0; x < c.width; x++) {
+      a = d[(y * c.width + x) * 4 + 3]; if (a < 250) soft = true;
+      if (a > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (!soft || x1 < 0) return { cv: c, alpha: false };
+    var w = x1 - x0 + 1, h = y1 - y0 + 1, t = document.createElement('canvas'); t.width = w; t.height = h;
+    t.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h); return { cv: t, alpha: true };
+  }
+  function cutLayer(W, H, area) {
+    if (!cutOn()) return; var a = area || (H > W * 1.1 ? { x0: 0, y0: 0, x1: W, y1: H * 0.62 } : { x0: W * 0.45, y0: 0, x1: W, y1: H }), bw = a.x1 - a.x0, bh = a.y1 - a.y0, im = S.cutSrc;
+    var k = Math.min(bw / im.width, bh / im.height) * (S.cutScale / 100), w = im.width * k, h = im.height * k;
+    var x = a.x0 + (bw - w) * (S.cutX / 100), y = a.y0 + (bh - h) * (S.cutY / 100);
+    ctx.save(); if (S.bw) ctx.filter = 'grayscale(1)'; ctx.drawImage(im, x, y, w, h); ctx.filter = 'none'; ctx.restore();
+  }
+  function withUnderlay(fn, W, H) {
+    var proto = CanvasRenderingContext2D.prototype, orig = proto.fillRect, done = false;
+    proto.fillRect = function (x, y, w, h) {
+      orig.call(this, x, y, w, h);
+      if (!done && x === 0 && y === 0 && w === W && h === H) { done = true; proto.fillRect = orig; cutLayer(W, H, null); }
+    };
+    try { fn(); } finally { proto.fillRect = orig; }
+  }
+
   /* ---------- renderer ---------- */
   function setup(cv, fmt, o) {
     var W = fmt.w, H = fmt.h, sc = o.scale || 1;
@@ -80,6 +111,7 @@
     if (horiz) { g = ctx.createLinearGradient(0, 0, W * 0.85, 0); g.addColorStop(0, hexA(tn.dark, Math.min(1, 0.95 * s + 0.05))); g.addColorStop(1, hexA(tn.dark, 0)); }
     else { g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, hexA(tn.dark, 0)); g.addColorStop(1, hexA(tn.dark, Math.min(1, 0.95 * s + 0.05))); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    cutLayer(W, H, horiz ? { x0: W * 0.38, y0: 0, x1: W, y1: H } : null);
     var txt = tn.light, acc = accentOn(tn.dark, P, tn.light), compact = (k.B - k.T) < 420 * u;
     var boxW = (k.R - k.L) * (thumb ? 0.62 : 1);
     if (label) spaced(P && p.rules.labelCase === 'upper' ? label.toUpperCase() : label, k.L, k.T + 22 * u, hexA(txt, 0.85), 26 * u, 500, F.HF, 5 * u);
@@ -97,6 +129,7 @@
     var dark = o.theme !== 'light', bg = dark ? P.ink : P.paper, fg = dark ? P.paper : P.ink, acc = (o.accentKey === 'accent2' && !dark) ? P.accent2 : P.accent;
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     if (o.image) { coverRect(o.image, 0, 0, W, H, o.bw); ctx.fillStyle = hexA(bg, dark ? 0.7 : 0.85); ctx.fillRect(0, 0, W, H); }
+    cutLayer(W, H, H > W * 1.1 ? { x0: 0, y0: H * 0.42, x1: W, y1: H } : { x0: W * 0.5, y0: 0, x1: W, y1: H });
     var label = (c.label || '').trim(), handle = (c.handle || '').trim(), quote = (c.headline || '').trim() || ' ';
     var boxH = k.B - k.T, ms = Math.min(300 * u, boxH * 0.34);
     setFont(F.wt, ms, F.HF); ctx.fillStyle = acc; ctx.fillText('\u201C', k.L - ms * 0.04, k.T + ms * 0.78);
@@ -115,6 +148,7 @@
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     var wide = W / H > 1.25, ix = 0, iy = 0, iw = wide ? W / 2 : W, ih = wide ? H : Math.round(H * 0.46);
     if (o.image) coverRect(o.image, ix, iy, iw, ih, o.bw); else { ctx.fillStyle = hexA(fg, 0.1); ctx.fillRect(ix, iy, iw, ih); }
+    cutLayer(W, H, { x0: ix, y0: iy, x1: ix + iw, y1: iy + ih });
     var pad = Math.round(64 * u), tx = (wide ? W / 2 : 0) + (wide ? pad : k.L), tw = (wide ? W / 2 : W) - (wide ? 2 * pad : k.L + (W - k.R));
     var ty = wide ? k.T : ih + pad * 0.9, tb = k.B;
     var label = (c.label || '').trim(), handle = (c.handle || '').trim(), body = (c.body || '').trim();
@@ -133,6 +167,7 @@
 
   window.drawAsset = function (cv, fmt, p, c, o) {
     var lay = o.layout || fmt.layout || 'statement', W = fmt.w, H = fmt.h;
+    if (cutOn()) o = Object.assign({}, o, { image: null });
     if (NEW[lay]) {
       if (lay === 'photo') drawPhoto(cv, fmt, p, c, o, false);
       else if (lay === 'thumb') drawPhoto(cv, fmt, p, c, o, true);
@@ -146,7 +181,8 @@
       var img = logoImg(p), ar = (img.naturalWidth || img.width) / (img.naturalHeight || img.height) || 1, m = Math.min(W, H) * 0.56, w = ar >= 1 ? m : m * ar, h = ar >= 1 ? m / ar : m;
       drawLogo(img, (W - w) / 2, (H - h) / 2, w, h, S.logoTone, P); return;
     }
-    _origDraw(cv, fmt, p, c, o); overlayLogo(fmt, p, W, H);
+    if (cutOn()) withUnderlay(function () { _origDraw(cv, fmt, p, c, o); }, W, H); else _origDraw(cv, fmt, p, c, o);
+    overlayLogo(fmt, p, W, H);
   };
   window.renderEditor = function () {
     _origRender(); var l = effLayout(fmtById(S.formatId)); $('bodyWrap').style.display = (l === 'text' || l === 'split') ? '' : 'none';
@@ -162,9 +198,14 @@
 
   var box = document.createElement('div');
   box.innerHTML =
-    '<label>Image zoom</label><input type="range" id="imgZoom" min="1" max="3" step="0.05" value="1">' +
+    '<label>Image mode</label><div class="seg" id="imgMode"><button data-v="bg" aria-pressed="true">Background photo</button><button data-v="cut" aria-pressed="false">Cut-out (PNG)</button></div>' +
+    '<div class="hint" id="imgModeHint">Upload any image with Add background image. A PNG with a transparent background switches to Cut-out automatically. Images are never saved in the brand pack.</div>' +
+    '<div id="cutCtl" hidden><label>Cut-out size</label><input type="range" id="cutScale" min="20" max="200" step="1" value="100">' +
+    '<div class="row"><div><label>Left / right</label><input type="range" id="cutX" min="0" max="100" step="1" value="50"></div>' +
+    '<div><label>Up / down</label><input type="range" id="cutY" min="0" max="100" step="1" value="100"></div></div></div>' +
+    '<div id="bgCtl"><label>Image zoom</label><input type="range" id="imgZoom" min="1" max="3" step="0.05" value="1">' +
     '<div class="row"><div><label>Focus left / right</label><input type="range" id="imgFx" min="0" max="1" step="0.01" value="0.5"></div>' +
-    '<div><label>Focus up / down</label><input type="range" id="imgFy" min="0" max="1" step="0.01" value="0.5"></div></div>' +
+    '<div><label>Focus up / down</label><input type="range" id="imgFy" min="0" max="1" step="0.01" value="0.5"></div></div></div>' +
     '<label>Scrim strength (photo and thumbnail layouts)</label><input type="range" id="scrim" min="0" max="100" step="1" value="70">' +
     '<h2>Logo</h2>' +
     '<div class="row"><button class="btn" id="logoPick">Add logo</button><button class="btn ghost" id="logoClear">Remove</button></div>' +
@@ -178,7 +219,7 @@
   box.querySelectorAll('input[type=range]').forEach(function (r) { r.style.padding = '0'; r.style.border = '0'; });
 
   function bind(id, key, num) { $(id).oninput = function (e) { S[key] = num ? +e.target.value : e.target.value; refresh(); }; }
-  bind('imgZoom', 'imgZoom', 1); bind('imgFx', 'imgFx', 1); bind('imgFy', 'imgFy', 1); bind('scrim', 'scrim', 1); bind('logoSize', 'logoSize', 1);
+  bind('imgZoom', 'imgZoom', 1); bind('imgFx', 'imgFx', 1); bind('imgFy', 'imgFy', 1); bind('scrim', 'scrim', 1); bind('logoSize', 'logoSize', 1); bind('cutScale', 'cutScale', 1); bind('cutX', 'cutX', 1); bind('cutY', 'cutY', 1);
   $('logoOn').onchange = function (e) { S.logoOn = e.target.checked; refresh(); };
   function seg(id, key) {
     document.querySelectorAll('#' + id + ' button').forEach(function (b) {
@@ -186,6 +227,25 @@
     });
   }
   seg('logoPos', 'logoPos'); seg('logoTone', 'logoTone');
+  function syncMode() {
+    document.querySelectorAll('#imgMode button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === S.imgMode); });
+    $('cutCtl').hidden = S.imgMode !== 'cut'; $('bgCtl').hidden = S.imgMode === 'cut';
+    $('cutScale').value = S.cutScale; $('cutX').value = S.cutX; $('cutY').value = S.cutY;
+  }
+  function setMode(m) {
+    S.imgMode = m; S.bw = (m === 'bg'); $('bw').checked = S.bw;
+    if (m === 'cut') { S.cutScale = 100; S.cutX = 50; S.cutY = 100; } syncMode(); refresh();
+  }
+  document.querySelectorAll('#imgMode button').forEach(function (b) { b.onclick = function () { setMode(b.dataset.v); }; });
+  $('imgFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return; var url = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var r = prepCut(im); URL.revokeObjectURL(url); S.cutSrc = r.cv; setMode(r.alpha ? 'cut' : 'bg');
+      $('imgModeHint').textContent = r.alpha ? 'Transparent PNG detected: placed as a cut-out and trimmed to the subject. Switch to Background photo to fill the frame instead.' : 'No transparency found: used as a background photo. Cut-out mode will place it as a rectangle.';
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); }; im.src = url;
+  });
+  $('imgClear').addEventListener('click', function () { S.cutSrc = null; S.imgMode = 'bg'; S.bw = true; $('bw').checked = true; syncMode(); });
   $('imgClear').addEventListener('click', function () { S.imgZoom = 1; S.imgFx = 0.5; S.imgFy = 0.5; $('imgZoom').value = 1; $('imgFx').value = 0.5; $('imgFy').value = 0.5; });
 
   function syncLogoUI() { var has = !!(pack().logo && logoImg(pack()) !== undefined && pack().logo); $('logoClear').disabled = !has; $('logoClear').style.opacity = has ? 1 : 0.4; $('logoPick').textContent = has ? 'Replace logo' : 'Add logo'; }
@@ -208,6 +268,7 @@
   };
   window.switchPack = async function (id) { await _origSwitch(id); syncLogoUI(); };
   $('packSel').onchange = function (e) { switchPack(e.target.value); };
+  $('imgPick').textContent = 'Add image (PNG, JPG, WebP)'; syncMode();
   syncLogoUI(); refresh();
 
   /* ---------- keep the guide accurate ---------- */
@@ -221,7 +282,7 @@
       if (warn) warn.insertAdjacentHTML('beforeend', '<li><b>A logo travels with the pack.</b> If you export a pack and send it, the logo goes with it. Only add logos you have the right to use.</li>');
       var tests = Array.prototype.filter.call(g.querySelectorAll('h2'), function (h) { return /What to test/.test(h.textContent); })[0];
       if (tests && tests.nextElementSibling) tests.nextElementSibling.insertAdjacentHTML('beforeend',
-        '<li>Add your logo, then try all four layouts: photo cover, thumbnail, quote and split.</li>');
+        '<li>Upload a transparent PNG (a person or product cut-out): it should switch to Cut-out and sit on the brand colour.</li><li>Add your logo, then try all four layouts: photo cover, thumbnail, quote and split.</li>');
     }
   } catch (e) {}
 })();
